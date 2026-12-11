@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>비개발자를 위한 클로드코드 입문</title>
+<meta name="description" content="코딩을 몰라도 괜찮습니다. 평소 쓰는 말로 부탁해서 파일 정리, 엑셀 취합, 웹페이지 제작까지 해보는 클로드코드 입문 강의.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    --ink: #17245c;
+    --ink-soft: #4d5882;
+    --paper: #ffffff;
+    --wash: #eef2fb;
+    --line: #cfd8ee;
+    --marker: #ffe04a;
+    --wrap: 1080px;
+  }
+
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+  body {
+    font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--ink);
+    background: var(--paper);
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid #3f6bff; outline-offset: 3px; }
+
+  .wrap { width: min(100% - 40px, var(--wrap)); margin-inline: auto; }
+  section { padding: 96px 0; }
+  h1, h2, h3 { line-height: 1.3; letter-spacing: -0.025em; text-wrap: balance; }
+  h2 { font-size: clamp(1.7rem, 3.6vw, 2.4rem); font-weight: 800; }
+  .lead { margin-top: 14px; max-width: 36em; color: var(--ink-soft); }
+  mark {
+    color: inherit;
+    background: linear-gradient(transparent 58%, var(--marker) 58%, var(--marker) 94%, transparent 94%);
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 14px 26px;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color .15s, color .15s;
+  }
+  .btn.primary { background: var(--ink); color: #fff; }
+  .btn:hover { background: var(--marker); color: var(--ink); }
+
+  /* 상단 메뉴 */
+  header { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 64px; }
+  .brand { font-weight: 800; text-decoration: none; }
+  nav { display: flex; gap: 26px; font-size: 1rem; }
+  nav a { padding: 8px 0; text-decoration: none; }
+  nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+
+  /* 첫 화면 */
+  .hero { padding: 72px 0 88px; }
+  .hero .wrap { display: grid; grid-template-columns: 1fr 1.05fr; gap: 56px; align-items: center; }
+  .hero > .wrap > * { min-width: 0; }
+  h1 { font-size: clamp(2.2rem, 4.6vw, 3.4rem); font-weight: 800; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+
+  /* 체험 예시 */
+  .demo { border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; }
+  .demo-pick { padding: 20px 22px; background: var(--wash); border-bottom: 2px solid var(--ink); }
+  .demo-pick p { font-weight: 700; margin-bottom: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips button {
+    padding: 8px 15px;
+    background: #fff;
+    border: 1.5px solid var(--ink);
+    border-radius: 99px;
+    font-size: .95rem;
+    font-weight: 600;
+  }
+  .chips button[aria-pressed="true"] { background: var(--marker); }
+  .demo-body { min-height: 340px; padding: 24px 22px; }
+  .ask {
+    width: fit-content;
+    max-width: 92%;
+    margin-left: auto;
+    padding: 12px 17px;
+    background: var(--ink);
+    color: #fff;
+    border-radius: 14px 14px 3px 14px;
+  }
+  .steps { list-style: none; padding: 0; margin: 22px 0; color: var(--ink-soft); }
+  .steps li { padding-left: 26px; position: relative; }
+  .steps li::before { content: "✓"; position: absolute; left: 2px; font-weight: 800; color: var(--ink); }
+  .result { padding-top: 16px; border-top: 1px solid var(--line); font-weight: 600; }
+  .demo-note { padding: 0 22px 16px; font-size: .88rem; color: var(--ink-soft); }
+  .reveal { animation: appear .35s both; animation-delay: calc(var(--i) * .4s); }
+  @keyframes appear { from { opacity: 0; transform: translateY(6px); } }
+
+  /* 추천 대상 */
+  .who { background: var(--wash); }
+  .who .wrap { display: grid; grid-template-columns: 1fr 1.4fr; gap: 56px; }
+  .who ul { list-style: none; padding: 0; }
+  .who li { padding: 22px 0; border-top: 1px solid var(--line); }
+  .who li:first-child { border-top: 0; padding-top: 4px; }
+  .who strong { display: block; font-size: 1.16rem; }
+  .who span { color: var(--ink-soft); }
+
+  /* 펼침 목록 (커리큘럼, 질문) */
+  .list { margin-top: 40px; border-top: 2px solid var(--ink); }
+  details { border-bottom: 1px solid var(--line); }
+  summary {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    padding: 22px 4px;
+    font-size: 1.16rem;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; margin-left: auto; font-size: 1.5rem; line-height: 1; font-weight: 500; }
+  details[open] summary::after { content: "−"; }
+  summary:hover { background: var(--wash); }
+  .num { flex: none; width: 3.2em; color: var(--ink-soft); font-size: 1rem; }
+  .detail { padding: 0 4px 26px; max-width: 44em; color: var(--ink-soft); }
+  .week .detail { padding-left: calc(3.2rem + 24px); }
+  .detail b { color: var(--ink); }
+  .detail p + p { margin-top: 8px; }
+
+  .faq { padding-top: 0; }
+
+  /* 신청 */
+  .apply { background: var(--marker); }
+  .apply .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 32px; }
+  .apply p { margin-top: 10px; }
+  .apply .btn:hover { background: #fff; }
+  #applyMsg:empty { display: none; }
+  #applyMsg { font-weight: 600; }
+
+  footer { padding: 30px 0; font-size: .92rem; color: var(--ink-soft); }
+
+  @media (max-width: 860px) {
+    section { padding: 68px 0; }
+    .hero { padding: 48px 0 64px; }
+    .hero .wrap, .who .wrap { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  }
+  @media (max-width: 560px) {
+    body { font-size: 16px; }
+    nav a:not(:last-child) { display: none; }
+    summary { gap: 10px; }
+    .week .detail { padding-left: 4px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .reveal { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top">클로드코드 입문</a>
+    <nav aria-label="주요 메뉴">
+      <a href="#who">추천 대상</a>
+      <a href="#curriculum">커리큘럼</a>
+      <a href="#faq">자주 묻는 질문</a>
+      <a href="#apply">수강 신청</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>비개발자를 위한 <mark>클로드코드</mark> 입문</h1>
+        <p class="lead">클로드코드는 내 컴퓨터에서 파일을 읽고, 고치고, 만들어 주는 AI 도구입니다. 코딩을 배우는 대신, 일을 정확하게 부탁하는 법을 배웁니다.</p>
+        <div class="actions">
+          <a class="btn primary" href="#apply">수강 신청</a>
+          <a class="btn" href="#curriculum">커리큘럼 보기</a>
+        </div>
+      </div>
+
+      <div class="demo">
+        <div class="demo-pick">
+          <p id="pickLabel">어떤 일을 맡겨 볼까요?</p>
+          <div class="chips" id="chips" role="group" aria-labelledby="pickLabel"></div>
+        </div>
+        <div class="demo-body" id="demoBody" aria-live="polite"></div>
+        <p class="demo-note">이해를 돕기 위해 만든 예시 화면입니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="who" id="who">
+    <div class="wrap">
+      <h2>이런 분께 권합니다</h2>
+      <ul>
+        <li><strong>반복 작업에 시간을 뺏기는 직장인</strong><span>파일 이름 바꾸기, 엑셀 합치기, 보고서 양식 맞추기를 맡기고 싶은 분</span></li>
+        <li><strong>아이디어를 직접 만들어 보고 싶은 분</strong><span>소개 페이지나 간단한 도구를 외주 없이 시작해 보고 싶은 분</span></li>
+        <li><strong>검은 화면만 보면 창을 닫던 분</strong><span>터미널을 한 번도 열어 본 적이 없어도 처음부터 따라올 수 있습니다</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="curriculum">
+    <div class="wrap">
+      <h2>설치부터 내 결과물까지, 다섯 단계</h2>
+      <p class="lead">매 단계가 끝날 때마다 직접 만든 것이 하나씩 남습니다.</p>
+      <div class="list week">
+        <details open>
+          <summary><span class="num">1단계</span>설치하고 첫마디 건네기</summary>
+          <div class="detail"><p>터미널이 무엇인지 알아보고, 클로드코드를 설치해 첫 대화를 나눕니다.</p><p><b>남는 것</b> 내 컴퓨터에서 실행되는 클로드코드</p></div>
+        </details>
+        <details>
+          <summary><span class="num">2단계</span>잘 부탁하는 법</summary>
+          <div class="detail"><p>목적, 재료, 원하는 결과를 담아 요청하는 연습을 합니다. 결과가 마음에 들지 않을 때 다시 말하는 법도 다룹니다.</p><p><b>남는 것</b> 내 업무에 맞춘 요청문 모음</p></div>
+        </details>
+        <details>
+          <summary><span class="num">3단계</span>파일과 엑셀 맡기기</summary>
+          <div class="detail"><p>흩어진 파일을 정리하고 여러 엑셀을 하나로 합칩니다. 원본을 지키는 백업 습관부터 익힙니다.</p><p><b>남는 것</b> 정리된 폴더와 취합된 엑셀 파일</p></div>
+        </details>
+        <details>
+          <summary><span class="num">4단계</span>웹페이지 만들기</summary>
+          <div class="detail"><p>말로 설명해 소개 페이지를 만들고, 색과 문구를 대화로 고쳐 나갑니다.</p><p><b>남는 것</b> 브라우저에서 열리는 나만의 웹페이지</p></div>
+        </details>
+        <details>
+          <summary><span class="num">5단계</span>안전하게, 계속 쓰기</summary>
+          <div class="detail"><p>권한 요청을 읽는 법, 맡기면 안 되는 정보, 결과를 확인하는 법을 정리하고 내 업무 하나를 골라 완성합니다.</p><p><b>남는 것</b> 실제 업무에 쓰는 나만의 작업 하나</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq" id="faq">
+    <div class="wrap">
+      <h2>자주 묻는 질문</h2>
+      <div class="list">
+        <details>
+          <summary>코딩을 전혀 몰라도 되나요?</summary>
+          <div class="detail"><p>네. 코드를 직접 쓰지 않습니다. 파일을 저장하고 폴더를 여는 정도면 충분합니다.</p></div>
+        </details>
+        <details>
+          <summary>무엇을 준비해야 하나요?</summary>
+          <div class="detail"><p>인터넷이 되는 윈도우 또는 맥 컴퓨터와 클로드 계정이 필요합니다. 클로드코드를 쓰려면 유료 이용이 필요할 수 있으니, 최신 요금은 공식 사이트에서 확인해 주세요.</p></div>
+        </details>
+        <details>
+          <summary>챗봇과 무엇이 다른가요?</summary>
+          <div class="detail"><p>챗봇은 주로 대화창 안에서 답을 줍니다. 클로드코드는 내 컴퓨터의 폴더에서 파일을 직접 읽고 만들고 고칩니다.</p></div>
+        </details>
+        <details>
+          <summary>내 파일이 망가지지는 않을까요?</summary>
+          <div class="detail"><p>기본 설정에서는 파일을 고치기 전에 허락을 구합니다. 그래도 실수는 생길 수 있어, 강의에서는 복사본으로 연습하고 백업하는 습관부터 들입니다.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="apply" id="apply">
+    <div class="wrap">
+      <div>
+        <h2>첫 부탁을 건네 볼까요?</h2>
+        <p>미뤄 둔 귀찮은 일 하나만 떠올리고 오세요.</p>
+      </div>
+      <div>
+        <a class="btn primary" id="applyBtn" href="#apply">수강 신청하기</a>
+        <p id="applyMsg" role="status"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">비개발자를 위한 클로드코드 입문</div></footer>
+
+<script>
+  // 신청 폼 주소를 따옴표 안에 넣으세요. 예: "https://forms.gle/..."
+  const APPLY_URL = "";
+
+  // 첫 화면의 체험 예시. 문구를 바꾸거나 항목을 추가할 수 있습니다.
+  const DEMOS = [
+    {
+      name: "파일 정리",
+      ask: "다운로드 폴더가 엉망이야. 종류별로 폴더를 나눠서 정리해 줘.",
+      steps: ["폴더 안의 파일 목록을 살펴봤어요", "문서, 사진, 설치 파일로 나눴어요", "허락을 받고 파일을 옮겼어요"],
+      result: "파일 128개를 폴더 3개로 정리했어요. 지운 파일은 없습니다."
+    },
+    {
+      name: "엑셀 합치기",
+      ask: "지점별 매출 엑셀을 하나로 합치고, 월별 합계도 넣어 줘.",
+      steps: ["엑셀 파일 6개를 읽었어요", "서로 다른 열 이름을 맞췄어요", "월별 합계 시트를 추가했어요"],
+      result: "‘매출_통합.xlsx’를 만들었어요. 원본 파일은 그대로 있습니다."
+    },
+    {
+      name: "웹페이지 만들기",
+      ask: "동네 독서 모임을 소개하는 한 장짜리 웹페이지를 만들어 줘.",
+      steps: ["소개, 일정, 참여 방법으로 구성했어요", "휴대폰에서도 잘 보이게 맞췄어요", "파일로 저장했어요"],
+      result: "‘index.html’을 만들었어요. 두 번 누르면 브라우저에서 열립니다."
+    }
+  ];
+
+  const chips = document.getElementById("chips");
+  const demoBody = document.getElementById("demoBody");
+
+  function make(tag, className, text, order) {
+    const el = document.createElement(tag);
+    el.className = className;
+    if (text) el.textContent = text;
+    if (order !== undefined) el.style.setProperty("--i", order);
+    return el;
+  }
+
+  function showDemo(index) {
+    const demo = DEMOS[index];
+    [...chips.children].forEach((chip, i) => chip.setAttribute("aria-pressed", i === index));
+
+    const steps = make("ul", "steps");
+    demo.steps.forEach((step, i) => steps.append(make("li", "reveal", step, i + 1)));
+
+    demoBody.replaceChildren(
+      make("p", "ask reveal", demo.ask, 0),
+      steps,
+      make("p", "result reveal", demo.result, demo.steps.length + 1)
+    );
+  }
+
+  DEMOS.forEach((demo, i) => {
+    const chip = make("button", "", demo.name);
+    chip.type = "button";
+    chip.addEventListener("click", () => showDemo(i));
+    chips.append(chip);
+  });
+  showDemo(0);
+
+  const applyBtn = document.getElementById("applyBtn");
+  if (APPLY_URL) {
+    applyBtn.href = APPLY_URL;
+  } else {
+    applyBtn.addEventListener("click", (event) => {
+      event.preventDefault();
+      document.getElementById("applyMsg").textContent = "신청 페이지를 준비하고 있습니다.";
+    });
+  }
+</script>
+</body>
+</html>
